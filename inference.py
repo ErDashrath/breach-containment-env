@@ -54,9 +54,10 @@ def _log_step(step: int, action: str, reward: float, done: bool, error: Optional
 
 
 def _log_end(success: bool, steps: int, score: float, rewards: List[float]) -> None:
+    score = max(0.01, min(0.99, score))
     rewards_str = ",".join(f"{r:.2f}" for r in rewards)
     print(
-        f"[END] success={_fmt_bool(success)} steps={steps} score={max(0.0, min(1.0, score)):.2f} rewards={rewards_str}",
+        f"[END] success={_fmt_bool(success)} steps={steps} score={score:.2f} rewards={rewards_str}",
         flush=True,
     )
 
@@ -173,7 +174,7 @@ def run_task(task_id: TaskId, client: OpenAI) -> float:
             pass
         _log_end(success, step_count, score, rewards)
 
-    return max(0.0, min(1.0, score))
+    return max(0.01, min(0.99, score))
 
 
 def main() -> None:

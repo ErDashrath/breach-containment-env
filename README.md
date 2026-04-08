@@ -153,13 +153,13 @@ Baseline policy in [inference.py](inference.py) (deterministic scripted fallback
 
 | Task | Baseline Score |
 |---|---:|
-| easy | 1.00 |
-| medium | 1.00 |
+| easy | 0.99 |
+| medium | 0.99 |
 | hard | 0.90 |
-| **mean** | **0.97** |
+| **mean** | **0.96** |
 
 Notes:
-- Scores are normalized to `[0, 1]`.
+- Scores are normalized and constrained to strict bounds `(0, 1)`.
 - Hard task score is intentionally lower due to live-propagation pressure and early termination dynamics.
 
 ## Local Run

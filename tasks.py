@@ -30,7 +30,8 @@ class TaskDefinition(BaseModel):
 
 
 def _clamp(score: float) -> float:
-    return max(0.0, min(1.0, round(score, 6)))
+    # Phase-2 validator expects strict bounds: 0 < score < 1
+    return max(0.01, min(0.99, round(score, 6)))
 
 
 def _easy_definition() -> TaskDefinition:
@@ -253,7 +254,7 @@ def grade_easy(state: State, task: TaskDefinition) -> float:
     fp = len(identified - truth)
     score = (tp / len(truth)) - (0.1 * fp)
     if identified == truth:
-        score = 1.0
+        score = 0.99
     return _clamp(score)
 
 

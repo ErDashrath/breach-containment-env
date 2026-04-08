@@ -97,7 +97,8 @@ class BreachContainmentEnv:
             final_score = min(final_score, 0.2)
 
         st.raw_score = raw_score
-        st.final_score = max(0.0, min(1.0, final_score))
+        # Phase-2 validator requires strict interval: 0 < score < 1
+        st.final_score = max(0.01, min(0.99, final_score))
         st.done = self._is_done()
 
         reward = Reward(
