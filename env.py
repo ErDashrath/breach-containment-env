@@ -277,7 +277,7 @@ def root() -> Dict[str, Any]:
 
 @app.get("/web", response_class=HTMLResponse)
 def web_ui() -> str:
-        return """
+    return """
 <!doctype html>
 <html>
 <head>
@@ -319,7 +319,8 @@ def web_ui() -> str:
                 <option>VerifyRotation</option>
                 <option>RemovePersistence</option>
             </select>
-            <input id=\"targetId\" placeholder=\"target_id (e.g., repo-3)\" />
+            <input id=\"targetId\" list=\"targetOptions\" placeholder=\"target_id (choose from current task state)\" />
+            <datalist id=\"targetOptions\"></datalist>
             <select id=\"targetType\">
                 <option value=\"github_repo\">github_repo</option>
                 <option value=\"aws_role\">aws_role</option>
@@ -333,18 +334,53 @@ def web_ui() -> str:
     </div>
 
     <div class=\"panel\">
+        <h3>Valid Target IDs (Current Task)</h3>
+        <pre id=\"targets\">Run Reset/Get State to load valid IDs.</pre>
+    </div>
+
+    <div class=\"panel\">
         <h3>Output</h3>
         <pre id=\"out\">Ready.</pre>
     </div>
 
     <script>
         const out = document.getElementById('out');
+        const targetsEl = document.getElementById('targets');
+        const targetInput = document.getElementById('targetId');
+        const targetTypeSelect = document.getElementById('targetType');
+        const targetOptions = document.getElementById('targetOptions');
+        let nodeMap = {};
+
         const show = (x) => out.textContent = typeof x === 'string' ? x : JSON.stringify(x, null, 2);
+
+        async function refreshNodeOptions() {
+            const r = await fetch('/state');
+            const st = await r.json();
+            nodeMap = st.nodes || {};
+
+            targetOptions.innerHTML = '';
+            const lines = [];
+            Object.values(nodeMap).forEach((n) => {
+                const opt = document.createElement('option');
+                opt.value = n.id;
+                targetOptions.appendChild(opt);
+                lines.push(`${n.id} (${n.type}) status=${n.status}`);
+            });
+            targetsEl.textContent = lines.join('\\n') || 'No nodes loaded.';
+        }
+
+        targetInput.addEventListener('change', () => {
+            const node = nodeMap[targetInput.value];
+            if (node) {
+                targetTypeSelect.value = node.type;
+            }
+        });
 
         async function resetEnv() {
             const task_id = document.getElementById('task').value;
             const r = await fetch('/reset', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({task_id}) });
             show(await r.json());
+            await refreshNodeOptions();
         }
 
         async function stepEnv() {
@@ -360,11 +396,14 @@ def web_ui() -> str:
         async function getState() {
             const r = await fetch('/state');
             show(await r.json());
+            await refreshNodeOptions();
         }
+
+        refreshNodeOptions();
     </script>
 </body>
 </html>
-        """
+    """
 
 
 @app.get("/health")
