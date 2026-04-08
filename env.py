@@ -265,6 +265,15 @@ app = FastAPI(title="breach-containment-env", version="1.0.0")
 ENV = BreachContainmentEnv()
 
 
+@app.get("/")
+def root() -> Dict[str, Any]:
+    return {
+        "name": "breach-containment-env",
+        "status": "running",
+        "endpoints": ["/reset", "/step", "/state", "/metadata", "/schema", "/tasks"],
+    }
+
+
 @app.get("/health")
 def health() -> Dict[str, str]:
     return {"status": "ok"}
