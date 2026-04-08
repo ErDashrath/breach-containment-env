@@ -23,6 +23,44 @@ Security teams frequently fail not at detection but at *ordered remediation*. Th
 - execute credential revocation in safe order,
 - stop live propagation in a constrained step budget.
 
+## Developer Value: What problem we solve
+
+### The core problem
+
+Most teams can **detect** supply-chain incidents, but struggle with **what to do next**:
+- Which repos/runners are truly affected?
+- Which credentials must be revoked first?
+- How to avoid re-compromise from incorrect rotation order?
+- How to contain active spread before blast radius expands?
+
+This is where real incidents fail: remediation is manual, noisy, and order-sensitive.
+
+### How this environment helps developers
+
+This environment gives developers and security teams a reproducible way to build and test remediation agents.
+
+It helps by evaluating whether an agent can:
+1. **Map impact correctly** from noisy telemetry (`logs`, `credential_manifest`, `system_events`).
+2. **Act safely in the right sequence** (persistence removal before sensitive token rotation).
+3. **Contain active propagation** under step pressure (hard task worm model).
+4. **Avoid unsafe behavior** via explicit penalties for topological failures.
+
+### Why this is useful in practice
+
+- **For AppSec/SRE teams:** benchmark runbook quality before production automation.
+- **For agent developers:** train and compare policies on deterministic, meaningful rewards.
+- **For platform teams:** validate incident-response logic with strict, reproducible scoring.
+
+In short: the environment moves teams from “alert acknowledged” to “remediation completed safely and in correct order.”
+
+### Input and output model (real workflow mapping)
+
+- **Input to agent:** incident telemetry snapshots (logs, credential inventory, system events).
+- **Agent actions:** identify nodes, revoke credentials, isolate runners, verify rotation, remove persistence.
+- **Output from environment:** step reward, updated observation/state, and final normalized task score.
+
+This mirrors real incident handling loops and makes policy improvements measurable across versions.
+
 ## Environment API
 
 Implemented in [env.py](env.py):
