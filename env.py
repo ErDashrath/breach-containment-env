@@ -4,6 +4,7 @@ from typing import Any, Dict, Optional
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 
 from models import (
@@ -267,12 +268,8 @@ ENV = BreachContainmentEnv()
 
 
 @app.get("/")
-def root() -> Dict[str, Any]:
-    return {
-        "name": "breach-containment-env",
-        "status": "running",
-        "endpoints": ["/reset", "/step", "/state", "/metadata", "/schema", "/tasks"],
-    }
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/web")
 
 
 @app.get("/web", response_class=HTMLResponse)
