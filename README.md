@@ -7,7 +7,7 @@ sdk: docker
 app_port: 7860
 pinned: false
 license: apache-2.0
-short_description: incident-response simulation for supply-chain breach containment.
+short_description: Supply-chain breach containment OpenEnv simulation.
 ---
 
 # breach-containment-env
