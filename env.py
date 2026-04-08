@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from pydantic import ValidationError
 
 from models import (
@@ -272,6 +273,98 @@ def root() -> Dict[str, Any]:
         "status": "running",
         "endpoints": ["/reset", "/step", "/state", "/metadata", "/schema", "/tasks"],
     }
+
+
+@app.get("/web", response_class=HTMLResponse)
+def web_ui() -> str:
+        return """
+<!doctype html>
+<html>
+<head>
+    <meta charset=\"utf-8\" />
+    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />
+    <title>breach-containment-env UI</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; max-width: 1000px; }
+        .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        input, select, button, textarea { padding: 8px; font-size: 14px; }
+        textarea { width: 100%; height: 180px; }
+        .panel { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-top: 12px; }
+        pre { background: #111; color: #0f0; padding: 12px; overflow: auto; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h2>breach-containment-env – Interactive UI</h2>
+    <p>Use this for manual demo/testing on HF Space. Validation still uses API endpoints.</p>
+
+    <div class=\"row\">
+        <label>Task:
+            <select id=\"task\">
+                <option value=\"easy\">easy</option>
+                <option value=\"medium\">medium</option>
+                <option value=\"hard\">hard</option>
+            </select>
+        </label>
+        <button onclick=\"resetEnv()\">Reset</button>
+        <button onclick=\"getState()\">Get State</button>
+    </div>
+
+    <div class=\"panel\">
+        <h3>Action</h3>
+        <div class=\"row\">
+            <select id=\"actionType\">
+                <option>IdentifyNode</option>
+                <option>RevokeCredential</option>
+                <option>IsolateRunner</option>
+                <option>VerifyRotation</option>
+                <option>RemovePersistence</option>
+            </select>
+            <input id=\"targetId\" placeholder=\"target_id (e.g., repo-3)\" />
+            <select id=\"targetType\">
+                <option value=\"github_repo\">github_repo</option>
+                <option value=\"aws_role\">aws_role</option>
+                <option value=\"npm_package\">npm_package</option>
+                <option value=\"runner\">runner</option>
+                <option value=\"credential\">credential</option>
+                <option value=\"service\">service</option>
+            </select>
+            <button onclick=\"stepEnv()\">Step</button>
+        </div>
+    </div>
+
+    <div class=\"panel\">
+        <h3>Output</h3>
+        <pre id=\"out\">Ready.</pre>
+    </div>
+
+    <script>
+        const out = document.getElementById('out');
+        const show = (x) => out.textContent = typeof x === 'string' ? x : JSON.stringify(x, null, 2);
+
+        async function resetEnv() {
+            const task_id = document.getElementById('task').value;
+            const r = await fetch('/reset', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({task_id}) });
+            show(await r.json());
+        }
+
+        async function stepEnv() {
+            const payload = {
+                action_type: document.getElementById('actionType').value,
+                target_id: document.getElementById('targetId').value,
+                target_type: document.getElementById('targetType').value
+            };
+            const r = await fetch('/step', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+            show(await r.json());
+        }
+
+        async function getState() {
+            const r = await fetch('/state');
+            show(await r.json());
+        }
+    </script>
+</body>
+</html>
+        """
 
 
 @app.get("/health")
