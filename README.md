@@ -6,6 +6,8 @@ colorTo: indigo
 sdk: docker
 app_port: 7860
 pinned: false
+license: apache-2.0
+short_description: incident-response simulation for supply-chain breach containment.
 ---
 
 # breach-containment-env
@@ -105,7 +107,7 @@ See [inference.py](inference.py). It uses OpenAI client with:
 
 ```bash
 pip install -r requirements.txt
-python -m uvicorn env:app --host 0.0.0.0 --port 8000
+python -m uvicorn env:app --host 0.0.0.0 --port 7860
 ```
 
 Run baseline:
