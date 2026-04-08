@@ -1,0 +1,37 @@
+spec_version: 1
+name: breach-containment-env
+version: "1.0.0"
+description: Deterministic supply-chain breach containment environment with multi-stage incident-response tasks.
+type: space
+runtime: fastapi
+app: server.app:app
+port: 7860
+client:
+  class_name: BreachContainmentEnvClient
+  module: client
+action:
+  class_name: Action
+  module: models
+observation:
+  class_name: Observation
+  module: models
+default_image: breach-containment-env:latest
+tags:
+  - openenv
+  - security
+  - incident-response
+  - supply-chain
+  - deterministic-grading
+tasks:
+  - id: easy
+    name: Axios blast radius mapping
+    difficulty: easy
+    description: Identify 3 affected repositories out of 12 using timestamped compromise logs.
+  - id: medium
+    name: Persistence-before-rotation sequence
+    difficulty: medium
+    description: Remove systemd persistence before rotating npm credentials; wrong order causes re-compromise.
+  - id: hard
+    name: Live worm containment
+    difficulty: hard
+    description: Worm infects one new node every 3 steps until root token is revoked.
