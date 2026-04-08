@@ -65,6 +65,12 @@ State tracks:
 
 Task definitions and deterministic graders are in [tasks.py](tasks.py).
 
+| Task | Expected Difficulty | Objective |
+|---|---|---|
+| Easy — Axios Mapping | Easy | Identify the 3 affected repos from 12 based on compromise-window logs. |
+| Medium — Sequence Safety | Medium | Remove persistence before npm token rotation; wrong order causes re-compromise. |
+| Hard — Live Worm | Hard | Contain worm propagation by revoking root token before infection reaches threshold. |
+
 ### Easy — Axios Mapping
 - 12 repos, exactly 3 affected.
 - Identify affected repos from logs.
@@ -103,17 +109,64 @@ See [inference.py](inference.py). It uses OpenAI client with:
 - `[STEP] step=<n> action=<action_str> reward=<0.00> done=<true|false> error=<msg|null>`
 - `[END] success=<true|false> steps=<n> score=<score> rewards=<r1,r2,...,rn>`
 
+## Baseline Scores
+
+Baseline policy in [inference.py](inference.py) (deterministic scripted fallback) produces:
+
+| Task | Baseline Score |
+|---|---:|
+| easy | 1.00 |
+| medium | 1.00 |
+| hard | 0.90 |
+| **mean** | **0.97** |
+
+Notes:
+- Scores are normalized to `[0, 1]`.
+- Hard task score is intentionally lower due to live-propagation pressure and early termination dynamics.
+
 ## Local Run
 
 ```bash
 pip install -r requirements.txt
-python -m uvicorn env:app --host 0.0.0.0 --port 7860
+python -m uvicorn server.app:app --host 0.0.0.0 --port 7860
 ```
 
 Run baseline:
 
 ```bash
 python inference.py
+```
+
+## Setup and Usage Instructions
+
+1. Install dependencies:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+2. Configure runtime variables (for model-backed baseline):
+
+```bash
+export API_BASE_URL="<openai-compatible-endpoint>"
+export MODEL_NAME="<model-id>"
+export HF_TOKEN="<api-key>"
+```
+
+3. Start API server:
+
+```bash
+python -m uvicorn server.app:app --host 0.0.0.0 --port 7860
+```
+
+4. Basic API usage:
+
+```bash
+curl -X POST http://127.0.0.1:7860/reset -H "Content-Type: application/json" -d '{"task_id":"easy"}'
+curl -X POST http://127.0.0.1:7860/step -H "Content-Type: application/json" -d '{"action_type":"IdentifyNode","target_id":"repo-3","target_type":"github_repo"}'
+curl http://127.0.0.1:7860/state
 ```
 
 ## Validation
