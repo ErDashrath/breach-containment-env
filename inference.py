@@ -165,6 +165,12 @@ def run_task(task_id: TaskId, client: OpenAI) -> float:
             _log_step(step_count, "error(no_action)", 0.0, False, str(exc))
         success = False
     finally:
+        try:
+            close_fn = getattr(env, "close", None)
+            if callable(close_fn):
+                close_fn()
+        except Exception:
+            pass
         _log_end(success, step_count, score, rewards)
 
     return max(0.0, min(1.0, score))
